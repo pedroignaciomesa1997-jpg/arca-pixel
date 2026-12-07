@@ -463,25 +463,55 @@ nav#tabs button.sel::before{animation:uiBob .9s ease-in-out infinite}
 </style><div id="bootSplash" style="position:fixed;inset:0;z-index:99999;background:#1e1a33;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:system-ui,sans-serif;color:#ffe9b0">
 <img src="icon-192.png" style="width:96px;height:96px;image-rendering:pixelated;margin-bottom:18px">
 <div id="bootMsg" style="font-size:17px;font-weight:700;margin-bottom:12px">Cargando Arca Pixel…</div>
-<div style="width:220px;height:12px;border:2px solid #ffe9b0;border-radius:6px;overflow:hidden"><div id="bootBar" style="height:100%;width:0;background:#e6a93a;transition:width .2s"></div></div>
-<button id="bootRetry" style="display:none;margin-top:16px;padding:8px 16px;font-size:15px">Reintentar</button></div><script>/* arranque de la app: exige conexion, baja las laminas de sprites y despues carga el juego en orden */
-(function(){const C={"scripts": ["g00-0d198c95.js", "avgem-5a20d70b.js", "decoimg-bb556ac7.js", "g04-c4643ee6.js", "g05-f2b06dc5.js", "g06-5d3ca650.js", "texdata-5e81c955.js", "uiimg-a9c9860b.js", "g09-16644c65.js"], "atlasAt": 3, "meta": "imgspr-ac589778.json", "sheets": ["spr-54f302f8.webp", "spr-593dc7da.webp"]},msg=t=>{document.getElementById('bootMsg').textContent=t},bar=p=>{document.getElementById('bootBar').style.width=Math.round(p*100)+'%'};
+<div id="bootBarWrap" style="width:220px;height:12px;border:2px solid #ffe9b0;border-radius:6px;overflow:hidden"><div id="bootBar" style="height:100%;width:0;background:#e6a93a;transition:width .2s"></div></div>
+<div id="bootLogin" style="display:none;flex-direction:column;align-items:center;gap:10px;width:min(300px,86vw)">
+<input id="bootMail" type="email" autocomplete="email" placeholder="tu@mail.com" style="width:100%;box-sizing:border-box;padding:11px 12px;font-size:16px;border-radius:8px;border:2px solid #ffe9b0;background:#2c2846;color:#fff">
+<button id="bootSend" style="width:100%;padding:11px;font-size:16px;font-weight:700;border-radius:8px;border:0;background:#e6a93a;color:#2a1a05">Enviarme el link para entrar</button>
+<div id="bootInfo" style="font-size:14px;text-align:center;min-height:36px;color:#ffe9b0"></div></div>
+<button id="bootRetry" style="display:none;margin-top:16px;padding:8px 16px;font-size:15px">Reintentar</button></div><script>/* arranque de la app: exige conexion, pide iniciar sesion (Supabase), trae la partida del servidor,
+   baja las laminas de sprites y despues carga el juego en orden. La partida se sube sola al servidor. */
+(function(){const C={"scripts": ["g00-0d198c95.js", "avgem-5a20d70b.js", "decoimg-bb556ac7.js", "g04-c4643ee6.js", "g05-f2b06dc5.js", "g06-5d3ca650.js", "texdata-5e81c955.js", "uiimg-a9c9860b.js", "g09-16644c65.js"], "atlasAt": 3, "meta": "imgspr-ac589778.json", "sheets": ["spr-54f302f8.webp", "spr-593dc7da.webp"]},SB_URL='https://zhqpsxswyedpivxzhhsg.supabase.co',SB_KEY='sb_publishable_BWzid7HgAhu8MGmdccmhsw_kmULQUca',SAVE_KEY='arcaPixel.v2',UID_KEY='arcaPixel.uid';
+ const $=id=>document.getElementById(id),msg=t=>{$('bootMsg').textContent=t},bar=p=>{$('bootBar').style.width=Math.round(p*100)+'%'};
  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
- const fail=t=>{msg(t);const b=document.getElementById('bootRetry');b.style.display='block';b.onclick=()=>location.reload()};
- // solo online: sin conexion no se juega
+ const fail=t=>{msg(t);const b=$('bootRetry');b.style.display='block';b.onclick=()=>location.reload()};
  const online=()=>navigator.onLine?fetch('manifest.webmanifest?ping='+Date.now(),{cache:'no-store'}).then(r=>r.ok).catch(()=>false):Promise.resolve(false);
  const loadScript=src=>new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.async=false;s.onload=ok;s.onerror=()=>ko(src);document.body.appendChild(s)});
  const sheet=url=>fetch(url).then(r=>r.blob()).then(b=>createImageBitmap(b)).then(im=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);return{w:im.width,h:im.height,d:new Uint8ClampedArray(g.getImageData(0,0,im.width,im.height).data.buffer)}});
+ // pantalla de ingreso: mail y link magico
+ const loginUI=sb=>new Promise(res=>{const box=$('bootLogin');box.style.display='flex';$('bootBarWrap').style.display='none';msg('Entrá a tu cuenta');
+  const go=async()=>{const em=$('bootMail').value.trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){$('bootInfo').textContent='Escribí un mail válido';return}
+   $('bootSend').disabled=true;$('bootInfo').textContent='Enviando…';
+   const{error}=await sb.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.origin+location.pathname}});
+   $('bootSend').disabled=false;$('bootInfo').textContent=error?('No se pudo enviar: '+error.message):'Listo: te mandamos un link a '+em+'. Abrilo desde este mismo dispositivo para entrar.'};
+  $('bootSend').onclick=go;$('bootMail').onkeydown=e=>{if(e.key==='Enter')go()};
+  sb.auth.onAuthStateChange((ev,s)=>{if(s&&s.user){box.style.display='none';$('bootBarWrap').style.display='block';res(s)}})});
+ // guardado en el servidor: cada vez que el juego guarda, se sube (agrupado cada pocos segundos)
+ const startSync=(sb,uid)=>{let t=null,last='',busy=false;
+  const push=async()=>{t=null;const v=localStorage.getItem(SAVE_KEY);if(!v||v===last||busy)return;busy=true;
+   try{const d=JSON.parse(v);const{error}=await sb.from('partidas').upsert({user_id:uid,nombre:d.name||null,data:d,updated_at:new Date().toISOString()});if(!error)last=v}catch(e){}busy=false};
+  const _set=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){_set.call(this,k,v);if(this===localStorage&&k===SAVE_KEY&&!t)t=setTimeout(push,4000)};
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')push()});window.addEventListener('pagehide',push);setInterval(push,30000)};
  (async()=>{if(!await online())return fail('Arca Pixel necesita conexión a internet.');
+  try{msg('Conectando…');await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js')}catch(e){return fail('No se pudo conectar con el servidor.')}
+  const sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,detectSessionInUrl:true,flowType:'implicit'}});window.SB=sb;
+  let{data:{session}}=await sb.auth.getSession();if(!session)session=await loginUI(sb);
+  const uid=session.user.id;msg('Trayendo tu partida…');
+  try{const{data,error}=await sb.from('partidas').select('data').eq('user_id',uid).maybeSingle();if(error)throw error;
+   if(data&&data.data){localStorage.setItem(SAVE_KEY,JSON.stringify(data.data))}
+   else{const prev=localStorage.getItem(UID_KEY);if(prev&&prev!==uid)localStorage.removeItem(SAVE_KEY);
+    const v=localStorage.getItem(SAVE_KEY);if(v){try{const d=JSON.parse(v);await sb.from('partidas').upsert({user_id:uid,nombre:d.name||null,data:d})}catch(e){}}}
+   localStorage.setItem(UID_KEY,uid)}catch(e){return fail('No se pudo traer tu partida. Probá de nuevo.')}
+  if(location.hash.includes('access_token'))history.replaceState(null,'',location.pathname);
+  startSync(sb,uid);
   const n=C.scripts.length+C.sheets.length+1;let k=0;const step=()=>bar(++k/n);
   try{msg('Cargando animales…');
    const [meta,...sh]=await Promise.all([fetch(C.meta).then(r=>r.json()).then(j=>{step();return j}),...C.sheets.map(u=>sheet(u).then(s=>{step();return s}))]);
    window.__SHEETS=sh;window.IMGSPR=meta;msg('Armando el corral…');
    for(let i=0;i<C.scripts.length;i++){await loadScript(C.scripts[i]);step()}
-   const sp=document.getElementById('bootSplash');sp.style.transition='opacity .4s';sp.style.opacity=0;setTimeout(()=>sp.remove(),450)
+   const sp=$('bootSplash');sp.style.transition='opacity .4s';sp.style.opacity=0;setTimeout(()=>sp.remove(),450)
   }catch(e){fail('No se pudo cargar el juego. Revisá la conexión.')}})();
  window.addEventListener('offline',()=>{const d=document.createElement('div');d.id='offBanner';d.textContent='Sin conexión: el juego se pausa hasta que vuelva internet';d.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99998;background:#b33;color:#fff;text-align:center;padding:8px;font:600 14px system-ui';document.body.appendChild(d)});
- window.addEventListener('online',()=>{const d=document.getElementById('offBanner');if(d)d.remove()});
+ window.addEventListener('online',()=>{const d=$('offBanner');if(d)d.remove()});
 })();
 </script></body>
 </html>
