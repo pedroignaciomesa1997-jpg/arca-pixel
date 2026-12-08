@@ -1,6 +1,6 @@
 /* guarda en el dispositivo las imagenes y scripts (tienen nombre por contenido) para que abra rapido;
    el juego igual exige conexion para jugar */
-const V='arca-449faf7151',FILES=["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./g00-d4f4500d.js", "./avgem-2449fb15.js", "./decoimg-bb556ac7.js", "./g04-c4643ee6.js", "./g05-6034601f.js", "./g06-78abaa41.js", "./texdata-5e81c955.js", "./uiimg-a9c9860b.js", "./g09-16644c65.js", "./imgspr-ac589778.json", "./spr-54f302f8.webp", "./spr-593dc7da.webp"];
+const V='arca-6027229f14',FILES=["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./g00-5d778f4f.js", "./avgem-2449fb15.js", "./decoimg-bb556ac7.js", "./g04-c4643ee6.js", "./g05-6034601f.js", "./g06-78abaa41.js", "./texdata-5e81c955.js", "./uiimg-a9c9860b.js", "./g09-16644c65.js", "./imgspr-ac589778.json", "./spr-54f302f8.webp", "./spr-593dc7da.webp"];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;
