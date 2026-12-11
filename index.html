@@ -41,7 +41,7 @@ h3{margin:14px 0 8px;font-size:14px;color:var(--accent);text-transform:uppercase
 .muted{color:var(--muted)}
 .small{font-size:12px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-#cvWrap{background:#2c5a28;border:3px solid var(--line);display:flex;justify-content:center;overflow:hidden}
+#cvWrap{background:#3e3932;border:3px solid var(--line);display:flex;justify-content:center;overflow:hidden}
 #cv{display:block;cursor:pointer;touch-action:none}
 .cbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
 .banner{background:#3a3560;border:3px solid var(--line);padding:8px 10px;margin:8px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
@@ -572,7 +572,8 @@ nav#tabs button.sel::before{animation:uiBob .9s ease-in-out infinite}
  .card .nm{font-size:11px!important;min-height:26px!important}
  .item .top img{width:68px!important;height:68px!important}
 }
-</style><div id="bootSplash" style="position:fixed;inset:0;z-index:99999;background:#1e1a33;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:system-ui,sans-serif;color:#ffe9b0">
+</style>
+<div id="bootSplash" style="position:fixed;inset:0;z-index:99999;background:#1e1a33;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:system-ui,sans-serif;color:#ffe9b0">
 <img src="icon-192.png" style="width:96px;height:96px;image-rendering:pixelated;margin-bottom:18px">
 <div id="bootMsg" style="font-size:17px;font-weight:700;margin-bottom:12px">Cargando Arca Pixel…</div>
 <div id="bootBarWrap" style="width:220px;height:12px;border:2px solid #ffe9b0;border-radius:6px;overflow:hidden"><div id="bootBar" style="height:100%;width:0;background:#e6a93a;transition:width .2s"></div></div>
@@ -582,7 +583,7 @@ nav#tabs button.sel::before{animation:uiBob .9s ease-in-out infinite}
 <div id="bootInfo" style="font-size:14px;text-align:center;min-height:36px;color:#ffe9b0"></div></div>
 <button id="bootRetry" style="display:none;margin-top:16px;padding:8px 16px;font-size:15px">Reintentar</button></div><script>/* arranque de la app: exige conexion, pide iniciar sesion (Supabase), trae la partida del servidor,
    baja las laminas de sprites y despues carga el juego en orden. La partida se sube sola al servidor. */
-(function(){const C={"scripts": ["g00-d4387d2a.js", "avgem-2449fb15.js", "decoimg-bb556ac7.js", "g04-c4643ee6.js", "g05-63b90268.js", "g06-78abaa41.js", "texdata-5e81c955.js", "uiimg-a9c9860b.js", "g09-16644c65.js"], "atlasAt": 3, "meta": "imgspr-92572da6.json", "sheets": ["spr-7806306e.webp", "spr-72f6f4c2.webp"]},SB_URL='https://zhqpsxswyedpivxzhhsg.supabase.co',SB_KEY='sb_publishable_BWzid7HgAhu8MGmdccmhsw_kmULQUca',SAVE_KEY='arcaPixel.v2',UID_KEY='arcaPixel.uid';
+(function(){const C={"scripts": ["g00-23d5fddf.js", "avgem-2449fb15.js", "decoimg-bb556ac7.js", "g04-c4643ee6.js", "g05-912a8e9c.js", "g06-305908b5.js", "g07-903d3f4a.js", "g08-78abaa41.js", "texdata-5e81c955.js", "g10-88990a24.js", "uiimg-a9c9860b.js", "g12-16644c65.js", "ship-57ad95b0.js"], "atlasAt": 3, "meta": "imgspr-92572da6.json", "sheets": ["spr-7806306e.webp", "spr-72f6f4c2.webp"]},SB_URL='https://zhqpsxswyedpivxzhhsg.supabase.co',SB_KEY='sb_publishable_BWzid7HgAhu8MGmdccmhsw_kmULQUca',SAVE_KEY='arcaPixel.v2',UID_KEY='arcaPixel.uid';
  const $=id=>document.getElementById(id),msg=t=>{$('bootMsg').textContent=t},bar=p=>{$('bootBar').style.width=Math.round(p*100)+'%'};
  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
  const fail=t=>{msg(t);const b=$('bootRetry');b.style.display='block';b.onclick=()=>location.reload()};
