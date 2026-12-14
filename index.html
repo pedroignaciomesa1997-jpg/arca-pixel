@@ -6,9 +6,10 @@
 <link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png">
 
 
+
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#24160c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
-<title>Arca Pixel</title>
+<title>Pocket Fauna</title>
 <style>
 :root{--bg:#1b1928;--panel:#28253b;--panel2:#343050;--panel3:#403a62;--ink:#f3ecdc;--muted:#a9a3c2;--accent:#ffcf5a;--line:#100e19;--ok:#6fdc7c;--bad:#ff6a6a}
 *{box-sizing:border-box}
@@ -513,7 +514,7 @@ details.biop>summary{cursor:pointer;list-style:none;padding:2px 0 4px}details.bi
 <body>
 <div id="app">
   <header class="box3">
-    <div class="brand"><i></i><b>ARCA</b><small>PIXEL</small></div>
+    <div class="brand"><i></i><small>POCKET</small><b>FAUNA</b></div>
     <img id="avMini" class="avmini" alt="">
     <div class="who">
       <b id="hName">Cuidador</b> <small id="hTitle"></small>
@@ -597,9 +598,10 @@ nav#tabs button.sel::before{animation:uiBob .9s ease-in-out infinite}
 
 
 
+
 <div id="bootSplash" style="position:fixed;inset:0;z-index:99999;background:#1e1a33;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:system-ui,sans-serif;color:#ffe9b0">
 <img src="icon-192.png" style="width:96px;height:96px;image-rendering:pixelated;margin-bottom:18px">
-<div id="bootMsg" style="font-size:17px;font-weight:700;margin-bottom:12px">Cargando Arca Pixel…</div>
+<div id="bootMsg" style="font-size:17px;font-weight:700;margin-bottom:12px">Cargando Pocket Fauna…</div>
 <div id="bootBarWrap" style="width:220px;height:12px;border:2px solid #ffe9b0;border-radius:6px;overflow:hidden"><div id="bootBar" style="height:100%;width:0;background:#e6a93a;transition:width .2s"></div></div>
 <div id="bootLogin" style="display:none;flex-direction:column;align-items:center;gap:10px;width:min(300px,86vw)">
 <input id="bootMail" type="email" autocomplete="email" placeholder="tu@mail.com" style="width:100%;box-sizing:border-box;padding:11px 12px;font-size:16px;border-radius:8px;border:2px solid #ffe9b0;background:#2c2846;color:#fff">
@@ -607,7 +609,7 @@ nav#tabs button.sel::before{animation:uiBob .9s ease-in-out infinite}
 <div id="bootInfo" style="font-size:14px;text-align:center;min-height:36px;color:#ffe9b0"></div></div>
 <button id="bootRetry" style="display:none;margin-top:16px;padding:8px 16px;font-size:15px">Reintentar</button></div><script>/* arranque de la app: exige conexion, pide iniciar sesion (Supabase), trae la partida del servidor,
    baja las laminas de sprites y despues carga el juego en orden. La partida se sube sola al servidor. */
-(function(){const C={"scripts": ["ship-45f2167c.js", "g01-7e522139.js", "avgem-2449fb15.js", "decoimg-bb556ac7.js", "g04-e4ecab26.js", "g05-c2dd4efb.js", "g06-75b7266d.js", "g07-f07769e5.js", "g08-4b8a099d.js", "g09-c0a424c7.js", "texdata-5e81c955.js", "g11-d91e29e9.js", "uiimg-a9c9860b.js", "g13-5282e958.js", "boost-0b56099f.js", "weather-5b76d71c.js", "anim50-f04e07d1.js", "persp-cb2a2f1a.js", "menutex-0b927b84.js"], "atlasAt": 4, "meta": "imgspr-92572da6.json", "sheets": ["spr-7806306e.webp", "spr-72f6f4c2.webp"]},SB_URL='https://zhqpsxswyedpivxzhhsg.supabase.co',SB_KEY='sb_publishable_BWzid7HgAhu8MGmdccmhsw_kmULQUca',SAVE_KEY='arcaPixel.v2',UID_KEY='arcaPixel.uid';
+(function(){const C={"scripts": ["g00-885e6300.js", "avgem-2449fb15.js", "decoimg-bb556ac7.js", "g03-e4ecab26.js", "g04-c2dd4efb.js", "g05-75b7266d.js", "g06-f07769e5.js", "g07-4b8a099d.js", "g08-c0a424c7.js", "texdata-5e81c955.js", "g10-d91e29e9.js", "uiimg-a9c9860b.js", "g12-5282e958.js", "boost-0b56099f.js", "weather-95be82fe.js", "anim50-f04e07d1.js", "persp-cb2a2f1a.js", "menutex-0b927b84.js", "brand-93a06d0d.js"], "atlasAt": 3, "meta": "imgspr-92572da6.json", "sheets": ["spr-7806306e.webp", "spr-72f6f4c2.webp"]},SB_URL='https://zhqpsxswyedpivxzhhsg.supabase.co',SB_KEY='sb_publishable_BWzid7HgAhu8MGmdccmhsw_kmULQUca',SAVE_KEY='arcaPixel.v2',UID_KEY='arcaPixel.uid';
  const $=id=>document.getElementById(id),msg=t=>{$('bootMsg').textContent=t},bar=p=>{$('bootBar').style.width=Math.round(p*100)+'%'};
  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
  const fail=t=>{msg(t);const b=$('bootRetry');b.style.display='block';b.onclick=()=>location.reload()};
@@ -628,7 +630,7 @@ nav#tabs button.sel::before{animation:uiBob .9s ease-in-out infinite}
    try{const d=JSON.parse(v);const{error}=await sb.from('partidas').upsert({user_id:uid,nombre:d.name||null,data:d,updated_at:new Date().toISOString()});if(!error)last=v}catch(e){}busy=false};
   const _set=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){_set.call(this,k,v);if(this===localStorage&&k===SAVE_KEY&&!t)t=setTimeout(push,4000)};
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')push()});window.addEventListener('pagehide',push);setInterval(push,30000)};
- (async()=>{if(!await online())return fail('Arca Pixel necesita conexión a internet.');
+ (async()=>{if(!await online())return fail('Pocket Fauna necesita conexión a internet.');
   try{msg('Conectando…');await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js')}catch(e){return fail('No se pudo conectar con el servidor.')}
   const sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,detectSessionInUrl:true,flowType:'implicit'}});window.SB=sb;
   let{data:{session}}=await sb.auth.getSession();if(!session)session=await loginUI(sb);
