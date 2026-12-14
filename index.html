@@ -5,6 +5,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png">
 
+
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#24160c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <title>Arca Pixel</title>
@@ -606,7 +607,7 @@ nav#tabs button.sel::before{animation:uiBob .9s ease-in-out infinite}
 <div id="bootInfo" style="font-size:14px;text-align:center;min-height:36px;color:#ffe9b0"></div></div>
 <button id="bootRetry" style="display:none;margin-top:16px;padding:8px 16px;font-size:15px">Reintentar</button></div><script>/* arranque de la app: exige conexion, pide iniciar sesion (Supabase), trae la partida del servidor,
    baja las laminas de sprites y despues carga el juego en orden. La partida se sube sola al servidor. */
-(function(){const C={"scripts": ["ship-45f2167c.js", "g01-7e522139.js", "avgem-2449fb15.js", "decoimg-bb556ac7.js", "g04-e4ecab26.js", "g05-c2dd4efb.js", "g06-75b7266d.js", "g07-f07769e5.js", "g08-4b8a099d.js", "g09-c0a424c7.js", "texdata-5e81c955.js", "g11-d91e29e9.js", "uiimg-a9c9860b.js", "g13-5282e958.js", "boost-0b56099f.js", "weather-d77e3084.js", "anim50-f04e07d1.js", "persp-cb2a2f1a.js", "menutex-0b927b84.js"], "atlasAt": 4, "meta": "imgspr-92572da6.json", "sheets": ["spr-7806306e.webp", "spr-72f6f4c2.webp"]},SB_URL='https://zhqpsxswyedpivxzhhsg.supabase.co',SB_KEY='sb_publishable_BWzid7HgAhu8MGmdccmhsw_kmULQUca',SAVE_KEY='arcaPixel.v2',UID_KEY='arcaPixel.uid';
+(function(){const C={"scripts": ["ship-45f2167c.js", "g01-7e522139.js", "avgem-2449fb15.js", "decoimg-bb556ac7.js", "g04-e4ecab26.js", "g05-c2dd4efb.js", "g06-75b7266d.js", "g07-f07769e5.js", "g08-4b8a099d.js", "g09-c0a424c7.js", "texdata-5e81c955.js", "g11-d91e29e9.js", "uiimg-a9c9860b.js", "g13-5282e958.js", "boost-0b56099f.js", "weather-5b76d71c.js", "anim50-f04e07d1.js", "persp-cb2a2f1a.js", "menutex-0b927b84.js"], "atlasAt": 4, "meta": "imgspr-92572da6.json", "sheets": ["spr-7806306e.webp", "spr-72f6f4c2.webp"]},SB_URL='https://zhqpsxswyedpivxzhhsg.supabase.co',SB_KEY='sb_publishable_BWzid7HgAhu8MGmdccmhsw_kmULQUca',SAVE_KEY='arcaPixel.v2',UID_KEY='arcaPixel.uid';
  const $=id=>document.getElementById(id),msg=t=>{$('bootMsg').textContent=t},bar=p=>{$('bootBar').style.width=Math.round(p*100)+'%'};
  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
  const fail=t=>{msg(t);const b=$('bootRetry');b.style.display='block';b.onclick=()=>location.reload()};
