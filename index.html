@@ -15,6 +15,7 @@
 
 
 
+
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#24160c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <title>Pocket Fauna</title>
@@ -617,7 +618,7 @@ nav#tabs button.sel::before{animation:uiBob .9s ease-in-out infinite}
 <div id="bootInfo" style="font-size:14px;text-align:center;min-height:36px;color:#ffe9b0"></div></div>
 <button id="bootRetry" style="display:none;margin-top:16px;padding:8px 16px;font-size:15px">Reintentar</button></div><script>/* arranque de la app: exige conexion, pide iniciar sesion (Supabase), trae la partida del servidor,
    baja las laminas de sprites y despues carga el juego en orden. La partida se sube sola al servidor. */
-(function(){const C={"scripts": ["g00-15c9c979.js", "avgem-2449fb15.js", "decoimg-bb556ac7.js", "g03-e4ecab26.js", "g04-c2dd4efb.js", "g05-0341e29d.js", "g06-f07769e5.js", "g07-4b8a099d.js", "g08-c0a424c7.js", "texdata-5e81c955.js", "g10-d91e29e9.js", "uiimg-a9c9860b.js", "g12-5282e958.js", "boost-0b56099f.js", "weather-b83d37ea.js", "anim50-ff97823c.js", "persp-cb2a2f1a.js", "menutex-0b927b84.js", "brand-ae695248.js", "desk-72d973eb.js"], "atlasAt": 3, "meta": "imgspr-92572da6.json", "sheets": ["spr-7806306e.webp", "spr-72f6f4c2.webp"]},SB_URL='https://zhqpsxswyedpivxzhhsg.supabase.co',SB_KEY='sb_publishable_BWzid7HgAhu8MGmdccmhsw_kmULQUca',SAVE_KEY='arcaPixel.v2',UID_KEY='arcaPixel.uid';
+(function(){const C={"scripts": ["g00-2c51260c.js", "avgem-2449fb15.js", "decoimg-bb556ac7.js", "g03-e4ecab26.js", "g04-c2dd4efb.js", "g05-0341e29d.js", "g06-f07769e5.js", "g07-4b8a099d.js", "g08-c0a424c7.js", "texdata-5e81c955.js", "g10-d91e29e9.js", "uiimg-a9c9860b.js", "g12-5282e958.js", "boost-0b56099f.js", "weather-b83d37ea.js", "anim50-ff97823c.js", "persp-cb2a2f1a.js", "menutex-0b927b84.js", "brand-ae695248.js", "desk-487ba9d0.js"], "atlasAt": 3, "meta": "imgspr-92572da6.json", "sheets": ["spr-7806306e.webp", "spr-72f6f4c2.webp"]},SB_URL='https://zhqpsxswyedpivxzhhsg.supabase.co',SB_KEY='sb_publishable_BWzid7HgAhu8MGmdccmhsw_kmULQUca',SAVE_KEY='arcaPixel.v2',UID_KEY='arcaPixel.uid';
  const $=id=>document.getElementById(id),msg=t=>{$('bootMsg').textContent=t},bar=p=>{$('bootBar').style.width=Math.round(p*100)+'%'};
  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
  const fail=t=>{msg(t);const b=$('bootRetry');b.style.display='block';b.onclick=()=>location.reload()};
