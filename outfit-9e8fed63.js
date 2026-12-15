@@ -1,0 +1,186 @@
+/* ===== Pocket Fauna: personaje nuevo — ropero por pestañas, bonus de ropa, conjuntos y atuendos guardados ===== */
+(function(){try{
+if(typeof SHOPAV==='undefined'||typeof renderChar!=='function')return;
+/* ---------- estadísticas ---------- */
+const ST={
+ oro:{n:'Oro',ic:'🪙',u:'%',R:[[1,2],[1,3],[2,5],[4,8],[6,12]],cap:30,d:'más oro de tus animales felices'},
+ suerte:{n:'Suerte',ic:'🍀',u:'',R:[[1,2],[1,3],[2,5],[4,8],[6,12]],cap:30,d:'más chances de animales y prendas raras en huevos, cajas y baúles'},
+ regalo:{n:'Regalo diario',ic:'🎁',u:'',R:[[10,50],[30,120],[50,300],[150,500],[300,900]],cap:1500,d:'monedas extra en el regalo diario (base 250)'},
+ acum:{n:'Acumulación',ic:'⏳',u:'',R:[[10,30],[20,60],[30,120],[60,180],[120,300]],cap:720,d:'tiempo extra que el corral junta oro sin que entres (base 24 h)'}};
+const SK=['oro','suerte','regalo','acum'];
+const CATS=[['hair','hair','Peinado'],['hat','hat','Sombrero'],['acc','acc','Accesorio'],['tpat','shirt','Remera'],['pants','pantsId','Pantalón'],['shoes','shoesId','Calzado']];
+const COFF={hair:0,hat:1,acc:2,tpat:0,pants:3,shoes:2};
+/* prendas con estadística elegida a mano (lo demás sale de forma fija según la prenda) */
+const FIX={dorada:'oro',pdorado:'oro',zdoradas:'oro',corona:'oro',medalla:'oro',perlas:'oro',aros:'oro',diamante:'oro',zdiamante:'oro',
+ flor:'suerte',coronaflores:'suerte',trebol:'suerte',aureola:'suerte',alas:'suerte',varita:'suerte',mago:'suerte',unicornio:'suerte',lentesestrella:'suerte',
+ fiesta:'regalo',globo:'regalo',navidad:'regalo',reno:'regalo',monio:'regalo',
+ mochila:'acum',reloj:'acum',casco:'acum',botas:'acum',safari:'acum'};
+const hsh=s=>{let h=7;for(const ch of String(s))h=(h*31+ch.charCodeAt(0))>>>0;return h};
+/* cada prenda tiene un tipo de bonus fijo, pero el valor se sortea al conseguirla, dentro del rango de su rareza */
+const statKind=(cat,it)=>FIX[it.id]||SK[(hsh(it.id)+COFF[cat])%4];
+const statRange=(k,it)=>ST[k].R[Math.max(0,Math.min(4,it.r|0))];
+let _svT=0;const saveSoon=()=>{clearTimeout(_svT);_svT=setTimeout(()=>{try{save()}catch(e){}},400)};
+function itemStat(cat,it){if(!it||it.id==='none'||it.id==='base')return null;const k=statKind(cat,it),[lo,hi]=statRange(k,it);
+ const own=(S.unl[cat]||[]).includes(it.id);if(!own)return{k,lo,hi,range:true};
+ S.istat=S.istat||{};const key=cat+':'+it.id;let r=S.istat[key];
+ if(!r||r.k!==k){r={k,v:lo+Math.floor(Math.random()*(hi-lo+1))};S.istat[key]=r;saveSoon()}
+ return{k,v:r.v,lo,hi}}
+const fmtMin=m=>{m=Math.round(m);const h=Math.floor(m/60),mm=m%60;return h?(h+' h'+(mm?' '+mm+' min':'')):mm+' min'};
+const fmtV=(k,v)=>k==='acum'?fmtMin(v):Math.round(v)+ST[k].u;
+const badge=(s)=>!s?'':s.range?`<span class="pfb pfb-${s.k}" title="Bonus al azar entre ${fmtV(s.k,s.lo)} y ${fmtV(s.k,s.hi)}">${s.k==='acum'?fmtMin(s.lo)+'–'+fmtMin(s.hi):s.lo+'–'+s.hi+ST[s.k].u} ${ST[s.k].ic}</span>`:`<span class="pfb pfb-${s.k}" title="Rango: ${fmtV(s.k,s.lo)} a ${fmtV(s.k,s.hi)}">+${fmtV(s.k,s.v)} ${ST[s.k].ic}</span>`;
+/* ---------- conjuntos ---------- */
+const SETS=[
+ {id:'pirata',n:'Pirata',p:{hat:'pirata',acc:'parche',shirt:'rayasroja',pantsId:'pnegro',shoesId:'botas'},b:{suerte:6,oro:4}},
+ {id:'explorador',n:'Explorador',p:{hat:'safari',acc:'mochila',shirt:'camuflaje',pantsId:'pcamo',shoesId:'botas'},b:{acum:240,oro:3}},
+ {id:'granjero',n:'Granjero',p:{hat:'paja',acc:'panuelo',shirt:'lenadora',pantsId:'jean',shoesId:'botaslluvia'},b:{oro:6,acum:120}},
+ {id:'elegante',n:'De gala',p:{hat:'galera',acc:'monoculo',shirt:'smoking',pantsId:'pnegro',shoesId:'znegras'},b:{regalo:300,oro:3}},
+ {id:'hincha',n:'Hincha albiceleste',p:{hat:'vincha',acc:'bufanda',shirt:'albiceleste',pantsId:'pceleste',shoesId:'zblancas'},b:{regalo:250,suerte:3}},
+ {id:'inter',n:'Nerazzurro',p:{acc:'bufanda',shirt:'nerazzurra',pantsId:'pnegro',shoesId:'znegras'},b:{regalo:250,suerte:3}},
+ {id:'playa',n:'Día de playa',p:{hat:'piluso',acc:'lentes',shirt:'hawaiana',pantsId:'bermuda',shoesId:'ojotas'},b:{regalo:200,acum:120}},
+ {id:'fiesta',n:'Fiesta',p:{hat:'fiesta',acc:'globo',shirt:'lunares',pantsId:'short',shoesId:'zluces'},b:{regalo:220,suerte:4}},
+ {id:'gladiador',n:'Gladiador',p:{hat:'gladiador',acc:'escudo',shirt:'armadura',pantsId:'pgris',shoesId:'botas'},b:{oro:8,acum:180}},
+ {id:'mago',n:'Hechicero',p:{hat:'mago',acc:'varita',shirt:'galaxia',pantsId:'pgalaxia',shoesId:'zgalaxia'},b:{suerte:12}},
+ {id:'astro',n:'Astronauta',p:{hat:'astronauta',acc:'visor',shirt:'espacial',pantsId:'pplateado',shoesId:'zplateadas'},b:{oro:10,acum:180}},
+ {id:'dorado',n:'Rey Midas',p:{hat:'corona',acc:'medalla',shirt:'dorada',pantsId:'pdorado',shoesId:'zdoradas'},b:{oro:15}},
+ {id:'hielo',n:'Reino de hielo',p:{hat:'coronahielo',acc:'alas',shirt:'diamante',pantsId:'pplateado',shoesId:'zdiamante'},b:{suerte:10,oro:6}},
+ {id:'fuego',n:'Señor del fuego',p:{hat:'coronafuego',acc:'alasdragon',shirt:'fuego',pantsId:'pfuego',shoesId:'zfuego'},b:{oro:12,suerte:6}}];
+const F2C={hair:'hair',hat:'hat',acc:'acc',shirt:'tpat',pantsId:'pants',shoesId:'shoes'};
+const itemBy=(cat,id)=>(SHOPAV[cat]||[]).find(i=>i.id===id);
+/* las piezas que no existen en el juego se descartan para que ningún conjunto quede imposible */
+SETS.forEach(st=>{for(const f in st.p)if(!itemBy(F2C[f],st.p[f]))delete st.p[f]});
+const setHave=(st)=>Object.keys(st.p).filter(f=>(S.unl[F2C[f]]||[]).includes(st.p[f])).length;
+const setOn=(st,av)=>Object.keys(st.p).length>=3&&Object.keys(st.p).every(f=>av[f]===st.p[f]);
+const bTxt=b=>Object.keys(b).map(k=>`+${fmtV(k,b[k])} ${ST[k].ic}`).join(' ');
+/* ---------- total de bonus ---------- */
+let OBK='',OB=null;
+function calc(){const av=S.av||{},bp=(typeof budPet==='function')?budPet():null,key=JSON.stringify([av,bp&&bp.id]);if(key===OBK&&OB)return OB;
+ const t={oro:0,suerte:0,regalo:0,acum:0},parts=[];
+ CATS.forEach(([cat,f,lbl])=>{const it=itemBy(cat,av[f]),s=itemStat(cat,it);if(s){t[s.k]+=s.v;parts.push({t:`${lbl}: ${it.n}`,k:s.k,v:s.v})}});
+ const sets=SETS.filter(st=>setOn(st,av));sets.forEach(st=>{for(const k in st.b){t[k]+=st.b[k];parts.push({t:`Conjunto ${st.n}`,k,v:st.b[k]})}});
+ /* remera, pantalón y calzado del mismo color */
+ try{const c1=itemCol('tpat',itemBy('tpat',av.shirt),av),c2=itemCol('pants',itemBy('pants',av.pantsId),av),c3=itemCol('shoes',itemBy('shoes',av.shoesId),av);
+  if(c1&&c1===c2&&c2===c3){t.oro+=2;t.suerte+=2;parts.push({t:'Todo combinado (mismo color)',k:'oro',v:2},{t:'Todo combinado (mismo color)',k:'suerte',v:2})}}catch(e){}
+ if(bp&&AMAP[bp.id]){const v=[1,2,3,4,6][AMAP[bp.id].tier]||1;t.oro+=v;parts.push({t:`Mascota: ${bp.name||AMAP[bp.id].n}`,k:'oro',v})}
+ for(const k of SK)t[k]=Math.min(ST[k].cap,t[k]);
+ OBK=key;return OB={t,parts,sets}}
+window.OUTFIT=()=>calc().t;
+/* ---------- enganches con la economía ---------- */
+try{const _db=window.decoBoost;window.decoBoost=c=>(_db?_db(c):0)+calc().t.oro/100}catch(e){}
+try{const _rt=rollTier;rollTier=function(odds){const L=calc().t.suerte;if(!L||!Array.isArray(odds))return _rt(odds);return _rt(odds.map((o,i)=>o*(1+L/100*i*.6)))};window.rollTier=rollTier}catch(e){}
+try{claimDaily=function(){if(!dailyAvail())return;const b=Math.round(calc().t.regalo),g=250+b;S.coins+=g;S.daily=new Date().toDateString();toast(`Regalo diario: +${g} ${coinImg(14)}${b?` <span style="color:#9be06e">(+${b} por tu ropa)</span>`:''}`);save();hud()};window.claimDaily=claimDaily}catch(e){}
+try{effSec=function(since,sec){const CAP=CAP_S+calc().t.acum*60;if(since>=CAP)return 0;sec=Math.min(sec,CAP-since);const full=Math.max(0,Math.min(sec,FULL_S-since));return full+(sec-full)*LATE_F};window.effSec=effSec}catch(e){}
+const refreshEco=()=>{OBK='';try{computeRegions()}catch(e){}try{hud()}catch(e){}};
+/* el texto "se acumula hasta 24 h" muestra las horas reales */
+try{const _h=hud;hud=function(){const r=_h.apply(this,arguments);try{const m=calc().t.acum;if(m){const el=document.getElementById('rateTxt');if(el)el.innerHTML=el.innerHTML.replace(/se acumula hasta 24 h/,'se acumula hasta '+fmtMin(24*60+m))}}catch(e){}return r};window.hud=hud}catch(e){}
+/* ---------- pantalla del personaje ---------- */
+const css=`
+#view-personaje .pfwrap{display:grid;grid-template-columns:280px minmax(0,1fr);gap:14px;align-items:start}
+#view-personaje .pfleft{display:flex;flex-direction:column;gap:10px}
+#view-personaje .pfstage canvas{width:100%;height:auto;image-rendering:pixelated;border-radius:10px;display:block;border:3px solid #1b120b;box-shadow:0 0 0 2px #6b4a2c}
+#view-personaje .pfbox{background:linear-gradient(#4a2f1b,#3a2414);border-radius:10px;box-shadow:0 0 0 2px #1b120b,inset 0 0 0 2px #6b4a2c;padding:10px}
+#view-personaje .pfbox h3{margin:0 0 6px;font-size:13px;color:#ffd257;letter-spacing:.5px}
+#view-personaje .pfstat{display:grid;grid-template-columns:22px 1fr auto;gap:2px 6px;align-items:center;font-size:12px;margin:5px 0}
+#view-personaje .pfstat .ic{font-size:16px;text-align:center}
+#view-personaje .pfstat .bar{grid-column:2/4;height:7px;border-radius:4px;background:#1b120b;overflow:hidden}
+#view-personaje .pfstat .bar i{display:block;height:100%;border-radius:4px}
+#view-personaje .pfstat b{color:#fff}
+#view-personaje .pfparts{font-size:11px;color:#d8c8a8;margin:6px 0 0;padding:0;list-style:none;max-height:120px;overflow:auto}
+#view-personaje .pfparts li{display:flex;justify-content:space-between;gap:6px;border-top:1px dashed #6b4a2c55;padding:2px 0}
+#view-personaje .pftabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:8px;scrollbar-width:thin}
+#view-personaje .pftabs button{flex:0 0 auto;padding:6px 11px;font-size:12px;white-space:nowrap;min-height:34px}
+#view-personaje .pftabs button.on{background:linear-gradient(#5fb84a,#3f8a30)!important;color:#fff;border-color:#1b3a12!important}
+#view-personaje .pftabs button small{opacity:.75;margin-left:4px}
+#view-personaje .pfgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:7px}
+#view-personaje .pfgrid .tcard{padding:6px 4px 8px;min-height:128px;display:flex;flex-direction:column;align-items:center;gap:3px}
+#view-personaje .pfgrid .tcard img{width:72px;height:72px;margin:0 auto;image-rendering:pixelated}
+#view-personaje .pfgrid .tcard.lock{opacity:.55;cursor:default}
+#view-personaje .pfgrid .tcard.lock img{filter:grayscale(1) brightness(.45)}
+#view-personaje .pfgrid .tcard .lk{position:absolute;top:4px;left:5px;font-size:12px}
+#view-personaje .pfgrid .tcard .nm{font-size:11px;line-height:1.15}
+#view-personaje .pfb{display:inline-block;font-size:10px;font-weight:800;padding:1px 5px;border-radius:6px;background:#1b120b;color:#ffd257;white-space:nowrap}
+#view-personaje .pfb-suerte{color:#8ae86a}#view-personaje .pfb-regalo{color:#ff9ad0}#view-personaje .pfb-acum{color:#8ad0ff}
+#view-personaje .pfsets{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}
+#view-personaje .pfset{background:var(--panel2);border:3px solid var(--line);border-radius:10px;padding:8px;display:flex;gap:8px;align-items:center}
+#view-personaje .pfset.on{border-color:#7cff8a;box-shadow:0 0 0 2px #2a6a1e}
+#view-personaje .pfset img{width:84px;height:84px;flex:none;image-rendering:pixelated}
+#view-personaje .pfset .pcs{display:flex;flex-wrap:wrap;gap:3px;margin:4px 0}
+#view-personaje .pfset .pc{font-size:10px;padding:1px 5px;border-radius:5px;background:#1b120b;color:#aaa}
+#view-personaje .pfset .pc.ok{color:#9be06e}
+#view-personaje .pfset button{padding:4px 10px;font-size:12px;margin-top:3px}
+#view-personaje .pfslots{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#view-personaje .pfslot{background:var(--panel2);border:2px solid var(--line);border-radius:8px;padding:4px;text-align:center;font-size:10px}
+#view-personaje .pfslot img{width:46px;height:46px;display:block;margin:0 auto}
+#view-personaje .pfslot .rw{display:flex;gap:3px;margin-top:3px}
+#view-personaje .pfslot .rw button{flex:1;padding:2px 0;font-size:10px;min-height:22px}
+#view-personaje .pfnote{font-size:11px;color:var(--muted);margin:8px 0 0}
+#view-personaje .pfbody .opt{margin:8px 0}
+#view-personaje .pfcount{font-size:12px;color:var(--muted);margin:0 0 6px}
+@media(min-width:1000px){#view-personaje .pftabs{flex-wrap:wrap;overflow:visible}}
+@media(max-width:820px){#view-personaje .pfwrap{grid-template-columns:minmax(0,1fr);gap:10px}#view-personaje .pfleft{display:contents}#view-personaje .pfwrap>*,#view-personaje .pfleft>*{min-width:0}
+ #view-personaje .pfstage{order:1;max-width:420px;width:100%;justify-self:center}#view-personaje .pfname{order:2}#view-personaje .pfright{order:3}#view-personaje .pfstats{order:4}#view-personaje .pfsl{order:5}#view-personaje .pfbaul{order:6}}
+@media(max-width:480px){#view-personaje .pfgrid{grid-template-columns:repeat(auto-fill,minmax(88px,1fr))}#view-personaje .pfgrid .tcard img{width:62px;height:62px}}`;
+const st=document.createElement('style');st.id='pfoutfit';st.textContent=css;document.head.appendChild(st);
+/* vista previa recortada: para cabeza y accesorios se acerca a la parte de arriba */
+const PCC=new Map();function prevC(av,mode){const k=mode+JSON.stringify(av);let u=PCC.get(k);if(u)return u;if(PCC.size>600)PCC.clear();
+ try{const c=avatarCanvas(av),g=c.getContext('2d'),W=c.width,H=c.height,d=g.getImageData(0,0,W,H).data;let x0=W,y0=H,x1=0,y1=0;for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(d[(y*W+x)*4+3]>10){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+  const BX={top:[24,0,84,60],shirt:[26,44,80,62],low:[34,84,64,48],feet:[38,110,56,22]}[mode];
+  if(c.width===132&&BX){const[bx,by,bw,bh]=BX,S2=Math.max(bw,bh)+2,o=document.createElement('canvas');o.width=S2;o.height=S2;const og=o.getContext('2d');og.imageSmoothingEnabled=false;og.drawImage(c,bx,by,bw,bh,Math.round((S2-bw)/2),Math.round((S2-bh)/2),bw,bh);u=o.toDataURL()}
+  else if(x1<x0){u=c.toDataURL()}else{let bw=x1-x0+1,bh=y1-y0+1;if(mode==='top'){bh=Math.max(10,Math.round(bh*.55))}else if(mode==='low'){const cut=Math.round(bh*.45);y0+=cut;bh-=cut}else if(mode==='feet'){const cut=Math.round(bh*.72);y0+=cut;bh-=cut;const cx=(x0+x1)/2;bw=Math.min(bw,Math.round(bh*2.2));x0=Math.round(cx-bw/2)}
+   const S2=Math.max(bw,bh)+4,o=document.createElement('canvas');o.width=S2;o.height=S2;const og=o.getContext('2d');og.imageSmoothingEnabled=false;og.drawImage(c,x0,y0,bw,bh,Math.round((S2-bw)/2),Math.round((S2-bh)/2),bw,bh);u=o.toDataURL()}}catch(e){u=avPrev(av)}
+ PCC.set(k,u);return u}
+const MODE={hair:'top',hat:'top',acc:'mid',tpat:'shirt',pants:'low',shoes:'feet'};
+const RARS=()=>RAR;
+function cardHtml(cat,f,it,own){const av=S.av,s=itemStat(cat,it),cur=own&&av[f]===it.id;const a=Object.assign({},av,{[f]:it.id});
+ return `<button class="tcard ${cur?'cur':''} ${own?'':'lock'}" ${own?`data-a="avPick" data-k="${f}" data-v="${it.id}"`:''} title="${own?'':'Todavía no la tenés: sale del Baúl sorpresa'}">${own?'':'<span class="lk">🔒</span>'}<img src="${MODE[cat]==='mid'?avPrev(a):prevC(a,MODE[cat])}"><span class="nm">${esc(it.n)}</span>${badge(s)}<div class="rb" style="background:${RARS()[it.r]?RARS()[it.r].c:'#888'}"></div></button>`}
+function tabBody(tab){const av=S.av;
+ if(tab==='sets'){const L=SETS.filter(st=>Object.keys(st.p).length>=3);
+  return `<p class="pfcount">Si te ponés todas las piezas de un conjunto, ganás un bonus extra. Las piezas salen del Baúl sorpresa.</p><div class="pfsets">${L.map(st=>{const ks=Object.keys(st.p),have=setHave(st),on=setOn(st,av),prev=Object.assign({},av,st.p);
+   return `<div class="pfset ${on?'on':''}"><img src="${avPrev(prev)}"><div style="min-width:0"><b>${esc(st.n)}</b> ${on?'<span class="pfb pfb-suerte">ACTIVO</span>':''}<div class="small" style="color:#ffd257">${bTxt(st.b)}</div>
+   <div class="pcs">${ks.map(f=>{const c=F2C[f],it=itemBy(c,st.p[f]),ok=(S.unl[c]||[]).includes(st.p[f]);return `<span class="pc ${ok?'ok':''}">${ok?'✓':'·'} ${esc(it?it.n:st.p[f])}</span>`}).join('')}</div>
+   ${have===ks.length?(on?'':`<button class="grn" data-a="pfWearSet" data-s="${st.id}">Ponérmelo</button>`):`<span class="small muted">Tenés ${have} de ${ks.length}</span>`}</div></div>`}).join('')}</div>`}
+ if(tab==='pet'){const bp=budPet(),seen=new Set(),L=[];(S.pets||[]).forEach(p=>{if(!AMAP[p.id])return;const k=p.id+'|'+p.c+'|'+p.fx;if(seen.has(k))return;seen.add(k);L.push(p)});L.sort((a,b)=>(AMAP[b.id].tier-AMAP[a.id].tier)||AMAP[a.id].n.localeCompare(AMAP[b.id].n,'es'));
+  return `<p class="pfcount">Te sigue por el corral y aparece en tu tarjeta. Cuanto más rara, más oro: común +1%, poco común +2%, raro +3%, épico +4% y legendario +6% 🪙.</p><div class="pfgrid"><button class="tcard ${!bp?'cur':''}" data-a="budPick" data-u=""><span class="nm" style="margin-top:20px">Ninguna</span></button>${L.map(p=>{const A=AMAP[p.id],cur=bp&&bp.id===p.id&&bp.c===p.c&&bp.fx===p.fx;return `<button class="tcard ${cur?'cur':''}" data-a="budPick" data-u="${p.uid}"><img src="${petThumb(p)}"><span class="nm">${esc(A.n)}</span>${p.c!=null||p.fx!=null?`<div class="sub">${varName(A,p)}</div>`:''}<span class="pfb">+${[1,2,3,4,6][A.tier]||1}% 🪙</span><div class="rb" style="background:${RAR[A.tier]?RAR[A.tier].c:'#888'}"></div></button>`}).join('')}</div>`}
+ if(tab==='body')return `<div class="pfbody">${bodyOpts(av,'avPick','avSet')}<div class="opt"><div class="lbl">Piel</div><div class="sw2">${SKINS.map((c,i)=>`<button class="${av.skin===i?'on':''}" style="background:${c}" data-a="avSet" data-k="skin" data-v="${i}"></button>`).join('')}</div></div>
+  <div class="opt"><div class="lbl">Fondo de tu tarjeta</div><div class="pill" style="flex-wrap:wrap"><button class="${!S.cardBg?'cur':''}" data-a="pfBg" data-k="">Según tu mascota</button>${Object.keys(SCN).map(k=>`<button class="${S.cardBg===k?'cur':''}" data-a="pfBg" data-k="${k}">${esc(SCN[k])}</button>`).join('')}</div></div>
+  <div class="opt"><div class="lbl">Color de pelo <span class="small muted">(gratis)</span></div><div class="sw2 hcpal">${HCOL.map((c,i)=>`<button class="${av.hc===i?'on':''}" style="background:${c}" data-a="hcPick" data-i="${i}"></button>`).join('')}</div></div></div>`;
+ const C=CATS.find(c=>c[0]===tab);if(!C)return'';const[cat,f]=C;const none=cat==='hat'||cat==='acc';
+ const items=SHOPAV[cat].filter(it=>it.id!=='none');const own=it=>it.id==='base'||(S.unl[cat]||[]).includes(it.id);
+ const showLock=!!ui.pfLock;const L=items.filter(it=>own(it)||showLock).sort((a,b)=>(own(b)-own(a))||(b.r-a.r)||a.n.localeCompare(b.n,'es'));
+ const nOwn=items.filter(own).length;
+ return `<p class="pfcount">Tenés ${nOwn} de ${items.length}. <button class="small" data-a="pfLock" style="padding:2px 8px;font-size:11px;min-height:0">${showLock?'Ocultar las que me faltan':'Ver las que me faltan'}</button></p>
+ <div class="pfgrid">${none?`<button class="tcard ${av[f]==='none'?'cur':''}" data-a="avPick" data-k="${f}" data-v="none"><img src="${MODE[cat]==='mid'?avPrev(Object.assign({},av,{[f]:'none'})):prevC(Object.assign({},av,{[f]:'none'}),MODE[cat])}"><span class="nm">Nada</span></button>`:''}${L.map(it=>cardHtml(cat,f,it,own(it))).join('')}</div>`}
+const TABS=[['pet','Mascota'],['hair','Peinado'],['hat','Sombrero'],['acc','Accesorio'],['tpat','Remera'],['pants','Pantalón'],['shoes','Calzado'],['body','Cuerpo y fondo'],['sets','Conjuntos']];
+function statsHtml(){const O=calc();return `<div class="pfbox pfstats"><h3>TUS BONUS</h3>${SK.map(k=>{const v=O.t[k],c=ST[k].cap,col={oro:'#ffd257',suerte:'#8ae86a',regalo:'#ff9ad0',acum:'#8ad0ff'}[k];
+  return `<div class="pfstat" title="${ST[k].d}"><span class="ic">${ST[k].ic}</span><span>${ST[k].n}</span><b>${v?'+'+fmtV(k,v):'—'}</b><span class="bar"><i style="width:${Math.min(100,v/c*100)}%;background:${col}"></i></span></div>`}).join('')}
+  ${O.parts.length?`<ul class="pfparts">${O.parts.map(p=>`<li><span>${esc(p.t)}</span><span>+${fmtV(p.k,p.v)} ${ST[p.k].ic}</span></li>`).join('')}</ul>`:'<p class="pfnote">Cada prenda da un bonus al azar dentro del rango de su rareza. Probá combinarlas.</p>'}
+  <p class="pfnote">🪙 ${ST.oro.d} · 🍀 ${ST.suerte.d} · 🎁 ${ST.regalo.d} · ⏳ ${ST.acum.d}. Cada prenda sortea su bonus dentro del rango de su rareza al conseguirla, y todo se suma. Topes: oro y suerte +30, regalo +1500 monedas, acumulación +12 h.</p></div>`}
+function slotsHtml(){S.outfits=S.outfits||[null,null,null];return `<div class="pfbox pfsl"><h3>ATUENDOS GUARDADOS</h3><div class="pfslots">${[0,1,2].map(i=>{const o=S.outfits[i];return `<div class="pfslot">${o?`<img src="${avPrev(Object.assign({},S.av,o))}">`:'<div style="height:46px;line-height:46px;opacity:.5">vacío</div>'}<div class="rw">${o?`<button class="grn" data-a="pfUse" data-i="${i}">Usar</button>`:''}<button data-a="pfSave" data-i="${i}">${o?'Pisar':'Guardar'}</button></div></div>`}).join('')}</div></div>`}
+renderChar=function(){const v=$('#view-personaje');if(!v)return;ui.pfTab=ui.pfTab||'hat';
+ const all=Object.keys(SHOPAV).flatMap(c=>SHOPAV[c].filter(it=>it.id!=='none'&&it.id!=='base').map(it=>({c,it}))),own=all.filter(o=>(S.unl[o.c]||[]).includes(o.it.id)).length;
+ const cnt=t=>{const C=CATS.find(c=>c[0]===t);if(!C)return t==='sets'?SETS.filter(st=>setOn(st,S.av)).length+'/'+SETS.length:'';const L=SHOPAV[C[0]].filter(it=>it.id!=='none'&&it.id!=='base');return L.filter(it=>(S.unl[C[0]]||[]).includes(it.id)).length+'/'+L.length};
+ v.innerHTML=`<h2>Tu personaje</h2><div class="pfwrap"><div class="pfleft">
+  <div class="pfstage"><canvas id="petCard" width="200" height="125"></canvas></div>
+  <div class="pfbox pfname"><div class="small muted">Nombre</div><input type="text" id="nameIn" maxlength="16" value="${esc(S.name)}"><p class="small muted" style="margin:6px 0">Título: <b>${title()}</b></p><button data-a="avRandom" style="width:100%">Combinación al azar</button></div>
+  ${statsHtml()}${slotsHtml()}
+  <div class="pfbox pfbaul"><div class="item" style="background:none;border:0;padding:0"><div class="top"><img src="${bspr(BAUL)}"><div><b>Baúl sorpresa</b><div class="d">Una prenda que todavía no tengas. Ropero: ${own}/${all.length}.</div></div></div><button class="pri" data-a="openBaul" ${S.coins>=BAUL.price?'':'disabled'}>${fmt(BAUL.price)} ${coinImg(14)}</button></div></div>
+ </div><div class="pfright pfbox"><div class="pftabs">${TABS.map(([k,n])=>`<button class="${ui.pfTab===k?'on':''}" data-a="pfTab" data-t="${k}">${n}${cnt(k)?`<small>${cnt(k)}</small>`:''}</button>`).join('')}</div><div id="pfBody">${tabBody(ui.pfTab)}</div></div></div>`;
+ startCardAnim();const ni=$('#nameIn');if(ni)ni.addEventListener('change',e=>{S.name=(e.target.value||'Cuidador').slice(0,16);save();hud()})};
+window.renderChar=renderChar;
+/* fondo de la tarjeta elegido por el jugador */
+try{const _ps=petScene;petScene=function(p){let mine=false;try{const b=budPet();mine=p===b||(p&&b&&p.uid===b.uid)||(!p&&!b)}catch(e){}if(mine&&S.cardBg&&typeof SCN!=='undefined'&&SCN[S.cardBg])return S.cardBg;return _ps(p)};window.petScene=petScene}catch(e){}
+/* acciones propias de esta pantalla */
+document.addEventListener('click',ev=>{const el=ev.target.closest&&ev.target.closest('[data-a]');if(!el)return;const a=el.dataset.a;
+ if(a==='pfTab'){ev.stopPropagation();ui.pfTab=el.dataset.t;renderChar();return}
+ if(a==='pfBg'){ev.stopPropagation();S.cardBg=el.dataset.k||null;save();renderChar();return}
+ if(a==='pfLock'){ev.stopPropagation();ui.pfLock=!ui.pfLock;renderChar();return}
+ if(a==='pfSave'){ev.stopPropagation();const i=+el.dataset.i;S.outfits=S.outfits||[null,null,null];const av=S.av;S.outfits[i]={hair:av.hair,hc:av.hc,hat:av.hat,acc:av.acc,shirt:av.shirt,pantsId:av.pantsId,shoesId:av.shoesId};save();toast('Atuendo guardado');renderChar();return}
+ if(a==='pfUse'){ev.stopPropagation();const o=(S.outfits||[])[+el.dataset.i];if(!o)return;for(const f in o){const c=F2C[f];if(!c||f==='hc'||o[f]==='none'||o[f]==='base'||(S.unl[c]||[]).includes(o[f]))S.av[f]=o[f]}refreshAvatar();save();refreshEco();renderChar();return}
+ if(a==='pfWearSet'){ev.stopPropagation();const st=SETS.find(x=>x.id===el.dataset.s);if(!st)return;for(const f in st.p)if((S.unl[F2C[f]]||[]).includes(st.p[f]))S.av[f]=st.p[f];refreshAvatar();save();refreshEco();renderChar();toast(`¡Conjunto ${esc(st.n)} activo! ${bTxt(st.b)}`);return}
+ if(a==='avPick'||a==='avSet'||a==='budPick'||a==='avRandom'||a==='hcPick'||a==='wear')setTimeout(refreshEco,0)},true);
+/* en el baúl, mostrar el bonus de la prenda que salió */
+try{const _ob=openBaul;openBaul=function(){const before={};for(const c in S.unl)before[c]=(S.unl[c]||[]).slice();const r=_ob.apply(this,arguments);let got=null;for(const c of Object.keys(SHOPAV)){const n=(S.unl[c]||[]).find(id=>!(before[c]||[]).includes(id));if(n){got={c,it:itemBy(c,n)}}}
+  if(got){let tries=0;const iv=setInterval(()=>{const m=document.querySelector('#mbox .reveal h2');if(m&&m.textContent.trim()===got.it.n){clearInterval(iv);const s=itemStat(got.c,got.it);if(s){const p=document.createElement('p');p.style.margin='4px 0';p.innerHTML=`<span style="display:inline-block;font-weight:800;padding:2px 8px;border-radius:6px;background:#1b120b;color:#ffd257">+${fmtV(s.k,s.v)} ${ST[s.k].ic} ${ST[s.k].n}</span>`;m.after(p)}}else if(++tries>40)clearInterval(iv)},100)}return r};window.openBaul=openBaul}catch(e){}
+setTimeout(refreshEco,500);
+setTimeout(()=>{try{if(S.created&&!S.pfIntro&&!document.querySelector('#modal.show')&&typeof openModal==='function'){S.pfIntro=1;save();
+ openModal(`<div class="reveal"><h2>¡Tu ropa ahora da bonus!</h2><p class="small" style="text-align:left">Cada prenda te da un bonus que se sortea cuando la conseguís, dentro de un rango según su rareza: 🪙 más oro, 🍀 más suerte en huevos y baúles, 🎁 monedas extra en el regalo diario o ⏳ más tiempo de oro acumulado. Todos se suman.</p><p class="small" style="text-align:left">Si juntás todas las piezas de un <b>conjunto</b> (pirata, astronauta, rey Midas y muchos más), ganás un bonus extra. También podés guardar hasta 3 atuendos y elegir el fondo de tu tarjeta.</p><button class="pri" data-a="close" onclick="setTimeout(()=>{try{setTab('personaje')}catch(e){}},50)">Ver mi personaje</button></div>`)}}catch(e){}},5000);
+}catch(e){console.warn('outfit',e)}})();
