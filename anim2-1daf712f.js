@@ -1,0 +1,75 @@
+/* ===== Animaciones 2: caminar parejo y bajar/subir la cabeza a comer de a poco =====
+   - Al caminar se colaba el cuadro de "parado" cada dos pasos (af0 = [1,0,3,0]) y el animal tironeaba entre caminar y quieto.
+   - El parpadeo (af 4) cortaba el pastoreo un cuadro: la cabeza subía y bajaba de golpe.
+   - Pasar de parado a pastar era un corte seco entre dos dibujos: ahora el cuello baja (y sube) de a poco en ~0,7 s,
+     usando el cuello articulado del dibujo de parado, y recién abajo pasa al dibujo de comer. */
+(function(){try{
+if(window.ANIM2_OFF||typeof IMGSPR==='undefined'||typeof sprW!=='function'||typeof GXF!=='function'||typeof animalCanvas!=='function')return;
+const TR=.7;
+const isQ=id=>{const o=IMGSPR[id];return !!(o&&o.a&&o.a.t==='quad'&&!o.a.gait)};
+const sdOf=id=>{let s=0;for(const ch of id)s=(s*31+ch.charCodeAt(0))%997;return s};
+/* nivel 0..1 -> cuadro: parado, cuello bajando (100.x con el cuello articulado) */
+const LV=8,tall=id=>{const a=IMGSPR[id].a;return (a.graze||0)>50};
+/* nivel 0..1 -> cuadro:
+   - la mayoria: parado, cuello articulado bajando (100.x) y al final una mezcla corta con el dibujo de comer (2000+k)
+   - cuello muy largo (jirafa, camellos): mezcla directa entre parado y comiendo (3000+k), porque el cuello articulado queda horizontal */
+const lvAf=(l,id)=>{if(l<.1)return 0;if(id&&tall(id))return 3000+Math.max(1,Math.min(LV-1,Math.round(l*LV)));
+  if(l<.6)return 100+Math.min(1.75,Math.max(0,Math.round(((l/.6)*2.75-1)*4)/4));return 2000+Math.max(1,Math.min(LV-1,Math.round((l-.6)/.4*LV)))};
+
+/* ---- los cuadros "100.x" se dibujan con el cuello articulado del dibujo de parado, no con el dibujo de comer ---- */
+let NOGR=0;const GR=new Set();
+function grAccessor(id){if(GR.has(id))return;GR.add(id);const a=IMGSPR[id]&&IMGSPR[id].a;if(!a||!a.gr)return;let v=a.gr;
+  try{Object.defineProperty(a,'gr',{configurable:true,enumerable:true,get(){return NOGR?null:v},set(x){v=x}})}catch(_){}}
+const _ac=animalCanvas;animalCanvas=function(A,full,v,fr,af){
+  if(A&&af>100&&af<103&&af%1!==0&&IMGSPR[A.id]){grAccessor(A.id);NOGR++;try{return _ac.apply(this,arguments)}finally{NOGR--}}
+  return _ac.apply(this,arguments)};
+
+/* ---- capa de afuera de GXF ---- */
+const _gx=GXF;window.GXF=GXF=function(e,t,af,inW,lift){
+  const q=!e.av&&!inW&&isQ(e.id);
+  if(q){if(af===4)af=0;                               // parpadeo: estos dibujos no lo usan y cortaba el pastoreo
+    if(e.moving&&!e.sleep&&af===0)af=1}               // caminando: siempre cuadros de caminar
+  const r=_gx(e,t,af,inW,lift);
+  /* canguros, ualabis, jerbos, galagos: los cuadros del salto se dibujaban pegados al piso; en la parte estirada del salto ahora despegan */
+  try{if(!e.av&&!inW&&e.moving&&r[0]>=40&&r[0]<52){const o=IMGSPR[e.id];if(o&&o.a&&o.a.gait==='jump'){const h=(r[0]-40)/12;
+    if(h>=.5)r[1]+=Math.sin(Math.PI*Math.min(1,(h-.5)/.5))*(2.2+1.6*Math.min(4,e.m||2))}}}catch(_){}
+  /* un nivel por animal que va de parado (0) a pastando (1) en ~0,7 s, pase lo que pase alrededor */
+  try{if(q&&IMGSPR[e.id].a.graze){const g=r[0]>=100&&r[0]<=111?1:0,dt=e._gt!=null?Math.max(0,Math.min(.1,t-e._gt)):1;e._gt=t;
+    let l=e._gl==null?g:e._gl;const sp=dt/TR*(g?1:(e.moving?2.5:1));l=g>l?Math.min(g,l+sp):Math.max(g,l-sp);e._gl=l;
+    if(l<1&&(g||l>0)){const a=lvAf(l,e.id);if(a||!g)r[0]=a}}}catch(_){}
+  return r};
+
+/* ---- el pastoreo que arranca sprW solo (por especie) tambien baja de a poco ---- */
+const _sw=sprW;
+/* mezcla de dos cuadros ya listos (si no estan listos, el mas cercano) */
+const BL={},BAY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+function ready(id,v,fr,af){v=v||VN;const f=v.fx===2?(fr||0):0;try{return !!SPRW[id+'|'+v.c+'|'+v.fx+'|'+f+'|'+af]}catch(_){return false}}
+function blend(id,v,fr,a0,a1,L){v=v||VN;const f2=v.fx===2?(fr||0):0,key=id+'|'+v.c+'|'+v.fx+'|'+f2+'|'+a0+'>'+a1+'|'+L;if(BL[key])return BL[key];
+  const A=_sw(id,v,fr,a0),B=_sw(id,v,fr,a1);if(!ready(id,v,fr,a0)||!ready(id,v,fr,a1)||!A||!B||!A.c||!B.c)return L>=LV/2?(B||A):(A||B);
+  const k0=L/LV,k=k0*k0*(3-2*k0);
+  const mk=(a,b)=>{const W=Math.max(a.width,b.width),H=Math.max(a.height,b.height),c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+    const ox=(W-a.width)>>1,oy=H-a.height,px=(W-b.width)>>1,py=H-b.height;
+    /* fundido de pixel art: cada pixel es de un dibujo o del otro segun una trama 4x4 (nada queda transparente a medias) */
+    const ta=document.createElement('canvas');ta.width=W;ta.height=H;const ga=ta.getContext('2d');ga.drawImage(a,ox,oy);const da=ga.getImageData(0,0,W,H).data;
+    ga.clearRect(0,0,W,H);ga.drawImage(b,px,py);const db=ga.getImageData(0,0,W,H).data;const out=g.createImageData(W,H),o=out.data;
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=(y*W+x)*4,th=(BAY[(y&3)*4+(x&3)]+.5)/16,src=th<k?db:da;o[i]=src[i];o[i+1]=src[i+1];o[i+2]=src[i+2];o[i+3]=src[i+3]}
+    g.putImageData(out,0,0);
+    const ba=a.bb||{t:0,l:0,r:a.width-1},bb=b.bb||{t:0,l:0,r:b.width-1};
+    c.bb={t:Math.min(ba.t+oy,bb.t+py),l:Math.min(ba.l+ox,bb.l+px),r:Math.max(ba.r+ox,bb.r+px)};return c};
+  return BL[key]={c:mk(A.c,B.c),f:mk(A.f||A.c,B.f||B.c)}}
+sprW=function(id,v,fr,af){
+  if(af>=2000&&af<2000+LV)return blend(id,v,fr,101.75,103,af-2000);
+  if(af>=3000&&af<3000+LV)return blend(id,v,fr,60,103,af-3000);
+  if(!af){const o=IMGSPR[id];if(o&&o.a&&o.a.t==='quad'&&!o.a.gait&&o.a.graze&&window.GRZOK&&GRZOK(id)){
+    const sd=sdOf(id),P=o.a.graze>=30?30:40,G=o.a.graze>=30?7:3.5,q=(performance.now()/1000+sd)%P;
+    if(q<G){if(q<TR||q>G-TR){const a2=lvAf(q<TR?q/TR:(G-q)/TR,id);return a2?sprW(id,v,fr,a2):_sw(id,v,fr,60)}}}}
+  return _sw(id,v,fr,af)};
+window.sprW=sprW;
+}catch(err){console.warn('anim2',err)}})();
+/* ===== pinguinos en el agua: nadan acostados (panza abajo, cabeza adelante), no parados ===== */
+(function(){try{if(window.ANIM2_OFF)return;const _sp=window.SWIMPZ;if(!_sp)return;
+window.SWIMPZ=function(e,inW,PZ,m,sw){let z=_sp.apply(this,arguments);try{if(inW&&!e.av&&e.id&&e.id.indexOf('pinguino')===0){
+  z=Object.assign({},z||PZ||{});const fr=(!!e.flip)!==(!!z.flip);/* mira a la derecha (el dibujo base mira a la izquierda) */
+  const t=typeof time!=='undefined'?time:performance.now()/1000,ph=t*(e.moving?5:1.6)+(e.sd||0);
+  z.r=(fr?-1:1)*(window.PING_R||1.25)+Math.sin(ph)*.06;z.lift=(z.lift||0)-(window.PING_L!=null?window.PING_L:2)*m;z.px=(z.px||0)}}catch(_){}return z};
+}catch(err){console.warn('anim2 ping',err)}})();
