@@ -67,6 +67,7 @@
 
 
 
+
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#24160c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <title>Pocket Fauna</title>
@@ -745,7 +746,7 @@ addEventListener('resize',()=>{S=null});raf=requestAnimationFrame(frame);
 }catch(e){console.warn('splash',e)}})();</script></div>
 <script>/* arranque de la app: exige conexion, pide iniciar sesion (Supabase), trae la partida del servidor,
    baja las laminas de sprites y despues carga el juego en orden. La partida se sube sola al servidor. */
-(function(){const C={"scripts": ["g00-69a51398.js", "avgem-2449fb15.js", "decoimg-a594f05c.js", "decohd-a266ea06.js", "g04-e4ecab26.js", "g05-c2dd4efb.js", "g06-b903e572.js", "g07-f07769e5.js", "g08-4b8a099d.js", "g09-c0a424c7.js", "texdata-10e6e31d.js", "g11-d91e29e9.js", "uiimg-a9c9860b.js", "g13-711db173.js", "boost-0b56099f.js", "weather-3dab11e7.js", "anim50-7cc72899.js", "persp-cb2a2f1a.js", "menutex-0b927b84.js", "brand-6c03a223.js", "snork-decb0c20.js", "desk-5ddb7514.js", "outfit-31960f63.js", "pdolldata-f8affb45.js", "pdoll-7f167bad.js", "terwx-ddf7cd58.js", "swim-5ec9a91a.js", "life-f507bcf7.js", "ux-6adc571c.js", "amigos-c35374b6.js", "mercado-51adaa38.js", "exterior-822f09c9.js", "hdport-1220ad86.js", "anim2-1927342c.js", "colorvar-0bfd3881.js", "fx2-740abad6.js", "fence2-6e19eed5.js", "juice-2eaca1ff.js"], "atlasAt": 4, "meta": "imgspr-92572da6.json", "sheets": ["spr-7806306e.webp", "spr-72f6f4c2.webp"]},SB_URL='https://zhqpsxswyedpivxzhhsg.supabase.co',SB_KEY='sb_publishable_BWzid7HgAhu8MGmdccmhsw_kmULQUca',SAVE_KEY='arcaPixel.v2',UID_KEY='arcaPixel.uid';
+(function(){const C={"scripts": ["g00-69a51398.js", "avgem-2449fb15.js", "decoimg-a594f05c.js", "decohd-a266ea06.js", "g04-e4ecab26.js", "g05-c2dd4efb.js", "g06-b903e572.js", "g07-f07769e5.js", "g08-4b8a099d.js", "g09-c0a424c7.js", "texdata-10e6e31d.js", "g11-d91e29e9.js", "uiimg-a9c9860b.js", "g13-711db173.js", "boost-0b56099f.js", "weather-3dab11e7.js", "anim50-7cc72899.js", "persp-cb2a2f1a.js", "menutex-0b927b84.js", "brand-6c03a223.js", "snork-decb0c20.js", "desk-5ddb7514.js", "outfit-31960f63.js", "pdolldata-f8affb45.js", "pdoll-7f167bad.js", "terwx-ddf7cd58.js", "swim-5ec9a91a.js", "life-f507bcf7.js", "ux-6adc571c.js", "amigos-c35374b6.js", "mercado-51adaa38.js", "exterior-822f09c9.js", "hdport-477c0d36.js", "anim2-1927342c.js", "colorvar-0bfd3881.js", "fx2-740abad6.js", "fence2-6e19eed5.js", "juice-2eaca1ff.js"], "atlasAt": 4, "meta": "imgspr-92572da6.json", "sheets": ["spr-7806306e.webp", "spr-72f6f4c2.webp"]},SB_URL='https://zhqpsxswyedpivxzhhsg.supabase.co',SB_KEY='sb_publishable_BWzid7HgAhu8MGmdccmhsw_kmULQUca',SAVE_KEY='arcaPixel.v2',UID_KEY='arcaPixel.uid';
  const $=id=>document.getElementById(id),msg=t=>{$('bootMsg').textContent=t},bar=p=>{$('bootBar').style.width=Math.round(p*100)+'%'};
  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
  const fail=t=>{msg(t);const b=$('bootRetry');b.style.display='block';b.onclick=()=>location.reload()};
